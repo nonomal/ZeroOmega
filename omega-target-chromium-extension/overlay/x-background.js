@@ -1,12 +1,12 @@
 import zeroLocalStorage from "./localstorage-polyfill.js"
-import ZeroLogFactory from './log.js'
 import ZeroIndexedDBFactory from './indexedDB.js'
 
-import "./lib/compare-versions.js"
+import "./lib/zero-dependencies/compare-versions/compare-versions.js"
 import "./js/background_preload.js"
-import "./lib/idb-keyval.js"
-import "./lib/moment-with-locales.js"
-import "./lib/csso.js"
+import "./lib/zero-dependencies/idb-keyval/idb-keyval.js"
+import "./lib/zero-dependencies/moment/moment-with-locales.js"
+import "./lib/zero-dependencies/csso/csso.js"
+import './log.js'
 import "./js/log_error.js"
 //import "./log.js"
 //import "./lib/FileSaver/FileSaver.min.js"
@@ -22,7 +22,6 @@ import "./js/background.js" // zeroBackground
  **/
 
 const isFirefox = !!globalThis.localStorage
-const zcb = globalThis.zeroDetectModeCB
 
 globalThis.POPUPHTMLURL = './popup-iframe.html'
 //if android, (eg. edge canary for android), use default popup/index.html
@@ -35,14 +34,9 @@ if (globalThis.navigator && /Android/i.test(globalThis.navigator.userAgent)){
 setInterval(chrome.runtime.getPlatformInfo, 25 * 1000) //https://developer.chrome.com/docs/extensions/develop/migrate/to-service-workers
 
 function detectPrivateMode(cb) {
-    var db, tempMode,on, off;
-    if (zcb) {
-      on = zcb(cb, true);
-      off = zcb(cb, false);
-    } else {
-      on = ()=> {setTimeout(cb.bind(null, true), 1)};
-      off = ()=> {setTimeout(cb.bind(null, false), 1)};
-    }
+  var db, tempMode,on, off;
+  on = cb.bind(null, true);
+  off = cb.bind(null, false);
   if (isFirefox) {
     // in private mode, localStorage will be erased when browser restart
     tempMode = localStorage.getItem('zeroOmega.isPrivateMode')
@@ -65,7 +59,6 @@ detectPrivateMode(function (isPrivateMode) {
     // fake indexedDB
     ZeroIndexedDBFactory()
   }
-  ZeroLogFactory()
   const zeroStorage = isFirefox ? localStorage : zeroLocalStorage
   globalThis.zeroBackground(zeroStorage)
   console.log('is private mode: ' + isPrivateMode)
